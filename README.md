@@ -80,3 +80,4 @@ Everyone listed below contributed to this repository.
 | <img src="https://github.com/TageYassir.png" width="48" alt="Yassir Tagemouati"/> | **Yassir Tagemouati** [@TageYassir](https://github.com/TageYassir) |
 | <img src="https://github.com/AdilHABIB-9.png" width="48" alt="Adil Habib"/> | **Adil Habib** [@AdilHabib](https://github.com/AdilHABIB-9) |
 | <img src="https://github.com/BakrBuilds.png" width="48" alt="Bakr El Asmi"/> | **Bakr El Asmi** [@BakrElAsmi](https://github.com/BakrBuilds) |
+| <img src="https://github.com/Ilyass1234-gif.png" width="40px;"/> | **Ilyass Bennani** [@IlyassBennani](https://github.com/Ilyass1234-gif) |
