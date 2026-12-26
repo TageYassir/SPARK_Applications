@@ -4,11 +4,15 @@
     SF_QUICK=1 spark-submit ... sf_main.py          # small grids, ~5x faster (smoke test)
 """
 
+import os
+import json
+
 import sf_config as cfg
 from sf_prep import load_and_clean
 from sf_models import get_specs, cross_validate, refit
 import sf_analysis as A
 from pyspark.sql import functions as F
+from pyspark.ml import PipelineModel
 
 
 def main():
@@ -84,6 +88,40 @@ def main():
     for name, ok in checks.items():
         print(f"  [{'PASS' if ok else 'WARN'}] {name}")
     print(f"  Plots saved in {cfg.OUTPUT_DIR}")
+
+    # ------------------------------------------------------------------ save artifacts
+    print("\n=== 11. Saving model and preprocessing artifacts ===")
+    os.makedirs(cfg.OUTPUT_DIR, exist_ok=True)
+
+    model_dir = os.path.join(cfg.OUTPUT_DIR, "best_model")
+    best["model"].write().overwrite().save(model_dir)
+    print(f"  Full PipelineModel (preprocessing + regressor) -> {model_dir}")
+
+    prep_dir = os.path.join(cfg.OUTPUT_DIR, "preprocessing_pipeline")
+    PipelineModel(stages=best["model"].stages[:-1]).write().overwrite().save(prep_dir)
+    print(f"  Preprocessing stages (all but regressor)       -> {prep_dir}")
+
+    meta = {
+        "model_name": best["name"],
+        "kind": best["spec"]["kind"],
+        "uses_pca": best["spec"]["pca"],
+        "hyperparams": best["params"],
+        "numeric_cols": cfg.NUMERIC_FEATURES,
+        "categorical_cols": cfg.CATEGORICAL_COLS,
+        "leaky_cols_excluded": cfg.LEAKY_COLS,
+        "cv_rmse": best["cv"],
+        "train": best["train"],
+        "val": best["val"],
+        "test": best["test"],
+        "baseline_val_rmse": base_val,
+        "verdict": best["verdict"],
+    }
+    meta_path = os.path.join(cfg.OUTPUT_DIR, "model_metadata.json")
+    with open(meta_path, "w") as f:
+        json.dump(meta, f, indent=2, default=str)
+    print(f"  Metadata (params, metrics, features)           -> {meta_path}")
+
+    print(f"\nAll artifacts saved in {cfg.OUTPUT_DIR}")
     spark.stop()
 
 
